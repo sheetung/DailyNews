@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: Plugin
+metadata:
+  author: sheetung
+  name: DailyNews
+  repository: ''
+  version: 0.1.0
+  label:
+    en_US: Daily News
+    zh_Hans: 每日早报
+  description:
+    en_US: Deliver the daily news image on a LangBot schedule.
+    zh_Hans: 通过 LangBot 定时任务向指定会话推送每日早报图片。
+  icon: assets/icon.svg
+  compatibility:
+    langbot:
+      min: '4.12.0'
+spec:
+  components:
+    EventListener:
+      fromDirs:
+        - path: components/event_listener/
+  permissions:
+    workspace_operations: [schedule.self.upsert]
+    capabilities: [bot.message.send]
+  config:
+    - name: bot_uuid
+      type: bot-selector
+      label: {en_US: Sending bot, zh_Hans: 发送机器人}
+      required: true
+    - name: zaobao_target_type
+      type: select
+      label: {en_US: Conversation type, zh_Hans: 会话类型}
+      default: group
+      options:
+        - name: group
+          label: {en_US: Group chat, zh_Hans: 群聊}
+        - name: person
+          label: {en_US: Private chat, zh_Hans: 私聊}
+    - name: zaobao_target_id
+      type: string
+      label: {en_US: Recipient ID, zh_Hans: 接收目标 ID}
+      description:
+        en_US: Send /zaobao bind in the target conversation to get its recipient ID.
+        zh_Hans: 在目标群聊或私聊发送 /zaobao bind，复制返回的接收目标 ID。
+      required: true
+      default: ''
+    - name: zaobao_cron
+      type: string
+      label: {en_US: Schedule (5-field cron), zh_Hans: 发送时间（五段 Cron）}
+      description:
+        en_US: Defaults to 08:00 every day in Asia/Shanghai.
+        zh_Hans: 默认北京时间每天 08:00。
+      default: '0 8 * * *'
+execution:
+  python:
+    path: main.py
+    attr: DailyNews
